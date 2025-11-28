@@ -11,6 +11,7 @@ const PauseIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" heigh
 const DownloadIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>;
 const MicIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>;
 const SettingsIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>;
+const BookIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>;
 
 // Voice Profiles Definition
 const VOICE_PROFILES: VoiceProfile[] = [
@@ -67,11 +68,22 @@ const VOICE_PROFILES: VoiceProfile[] = [
   }
 ];
 
+// Available Voice Actors
+const ACTORS = [
+  { id: 'Kore', name: 'Kore', gender: Gender.FEMALE, traits: 'Balanced, Professional' },
+  { id: 'Zephyr', name: 'Zephyr', gender: Gender.FEMALE, traits: 'Soft, Gentle' },
+  { id: 'Fenrir', name: 'Fenrir', gender: Gender.MALE, traits: 'Deep, Authoritative' },
+  { id: 'Puck', name: 'Puck', gender: Gender.MALE, traits: 'Conversational, Neutral' },
+  { id: 'Charon', name: 'Charon', gender: Gender.MALE, traits: 'Very Deep, Resonant' },
+  { id: 'Orus', name: 'Orus', gender: Gender.MALE, traits: 'Confident, Steady' },
+];
+
 function App() {
   const [text, setText] = useState('');
+  const [pronunciationGuide, setPronunciationGuide] = useState('');
   const [category, setCategory] = useState<VoiceCategory>(VoiceCategory.EDUCATIONAL);
   const [selectedProfile, setSelectedProfile] = useState<VoiceProfile>(VOICE_PROFILES[0]);
-  const [gender, setGender] = useState<Gender>(Gender.FEMALE);
+  const [voiceName, setVoiceName] = useState<string>('Kore');
   
   // Customization State
   const [speed, setSpeed] = useState(1.0);
@@ -102,10 +114,11 @@ function App() {
       const result = await generateSpeech({
         text,
         profile: selectedProfile,
-        gender,
+        voiceName,
         speed,
         pitch,
-        intonation
+        intonation,
+        pronunciationGuide
       });
       setAudioBuffer(result.buffer);
       setBlobUrl(result.blobUrl);
@@ -121,7 +134,7 @@ function App() {
     if (blobUrl) {
       const a = document.createElement('a');
       a.href = blobUrl;
-      a.download = `britspeak-${selectedProfile.id}-${Date.now()}.wav`;
+      a.download = `britspeak-${selectedProfile.id}-${voiceName}-${Date.now()}.wav`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -214,6 +227,41 @@ function App() {
               </div>
             </div>
 
+             {/* Voice Actor Selection */}
+            <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+               <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-4">Voice Actor</h3>
+               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                 {ACTORS.map(actor => (
+                   <button
+                     key={actor.id}
+                     onClick={() => setVoiceName(actor.name)}
+                     className={`p-3 rounded-xl border flex flex-col items-center gap-1 transition-all ${
+                       voiceName === actor.name
+                       ? 'border-noble-gold bg-slate-800 shadow-md ring-1 ring-yellow-900/30'
+                       : 'border-slate-700 hover:bg-slate-800 hover:border-slate-600'
+                     }`}
+                   >
+                     <div className={`w-8 h-8 rounded-full flex items-center justify-center font-serif text-sm font-bold mb-1 ${
+                       actor.gender === Gender.FEMALE ? 'bg-pink-900/40 text-pink-200' : 'bg-blue-900/40 text-blue-200'
+                     }`}>
+                       {actor.name[0]}
+                     </div>
+                     <span className={`text-xs font-semibold ${voiceName === actor.name ? 'text-white' : 'text-slate-300'}`}>
+                       {actor.name}
+                     </span>
+                     <span className={`text-[10px] font-medium uppercase tracking-wide ${
+                        actor.gender === Gender.FEMALE ? 'text-pink-300/70' : 'text-blue-300/70'
+                     }`}>
+                        {actor.gender}
+                     </span>
+                     <span className="text-[10px] text-slate-500 text-center leading-tight">
+                       {actor.traits}
+                     </span>
+                   </button>
+                 ))}
+               </div>
+            </div>
+
             {/* Customization Panel */}
             <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
               <div className="flex items-center gap-2 mb-4">
@@ -298,27 +346,6 @@ function App() {
               </div>
             </div>
 
-            {/* Gender Selection */}
-            <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
-              <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-4">Voice Actor</h3>
-              <div className="flex gap-4">
-                 <label className={`flex-1 cursor-pointer border rounded-xl p-3 flex flex-col items-center gap-2 transition-all ${
-                   gender === Gender.FEMALE ? 'border-noble-gold bg-slate-800' : 'border-slate-700 hover:bg-slate-800'
-                 }`}>
-                   <input type="radio" name="gender" className="hidden" checked={gender === Gender.FEMALE} onChange={() => setGender(Gender.FEMALE)} />
-                   <div className="w-8 h-8 rounded-full bg-pink-900/50 text-pink-200 flex items-center justify-center font-serif">K</div>
-                   <span className="text-xs font-medium text-slate-300">Female</span>
-                 </label>
-                 <label className={`flex-1 cursor-pointer border rounded-xl p-3 flex flex-col items-center gap-2 transition-all ${
-                   gender === Gender.MALE ? 'border-noble-gold bg-slate-800' : 'border-slate-700 hover:bg-slate-800'
-                 }`}>
-                   <input type="radio" name="gender" className="hidden" checked={gender === Gender.MALE} onChange={() => setGender(Gender.MALE)} />
-                   <div className="w-8 h-8 rounded-full bg-blue-900/50 text-blue-200 flex items-center justify-center font-serif">F</div>
-                   <span className="text-xs font-medium text-slate-300">Male</span>
-                 </label>
-              </div>
-            </div>
-
           </div>
 
           {/* Editor Column */}
@@ -338,6 +365,23 @@ function App() {
               />
             </div>
 
+            {/* Pronunciation Guide Section */}
+            <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+               <div className="flex items-center gap-2 mb-3">
+                <BookIcon />
+                <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider">Pronunciation Guide (Optional)</h3>
+              </div>
+              <p className="text-xs text-slate-500 mb-3">
+                Specify how difficult words should be pronounced. Format: <span className="text-slate-400">Word: Phonetic-Spelling</span>
+              </p>
+              <textarea
+                value={pronunciationGuide}
+                onChange={(e) => setPronunciationGuide(e.target.value)}
+                placeholder="e.g.&#10;Winchester: Win-chess-ter&#10;Data: Day-ta"
+                className="w-full bg-slate-950/50 text-slate-300 p-4 rounded-xl border border-slate-700/50 focus:border-noble-gold/50 focus:ring-1 focus:ring-noble-gold/20 focus:outline-none text-sm resize-y h-32 placeholder:text-slate-600"
+              />
+            </div>
+
             {/* Error Message */}
             {error && (
               <div className="bg-red-900/20 border border-red-900/50 text-red-200 p-4 rounded-xl text-sm flex items-center gap-2 animate-pulse">
@@ -351,7 +395,10 @@ function App() {
                <div className="bg-slate-900 p-6 rounded-2xl border border-slate-800 shadow-xl animate-fadeIn">
                  <div className="flex items-center justify-between mb-4">
                    <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider">Audio Preview</h3>
-                   <span className="text-xs text-slate-500 font-mono">24kHz • WAV</span>
+                   <div className="flex items-center gap-2">
+                    <span className="text-xs text-noble-gold bg-noble-gold/10 px-2 py-0.5 rounded border border-noble-gold/20">{selectedProfile.name} • {voiceName}</span>
+                    <span className="text-xs text-slate-500 font-mono">24kHz • WAV</span>
+                   </div>
                  </div>
                  
                  <Visualizer 
@@ -385,7 +432,7 @@ function App() {
           <div className="hidden sm:block">
             <p className="text-sm text-slate-300 font-medium">Ready to generate?</p>
             <p className="text-xs text-slate-500">
-               Profile: <span className="text-noble-gold">{selectedProfile.name}</span>
+               Profile: <span className="text-noble-gold">{selectedProfile.name}</span> <span className="mx-1">•</span> Actor: <span className="text-slate-300">{voiceName}</span>
             </p>
           </div>
           <Button 

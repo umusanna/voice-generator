@@ -1,6 +1,6 @@
 
 import { GoogleGenAI, Modality } from "@google/genai";
-import { Gender, TtsSettings } from "../types";
+import { TtsSettings } from "../types";
 
 // Helper to base64 decode
 function decode(base64: string) {
@@ -117,13 +117,17 @@ export const generateSpeech = async (
 ): Promise<{ buffer: AudioBuffer; blobUrl: string }> => {
   const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
-  // Voice Selection Strategy
-  const voiceName = settings.gender === Gender.FEMALE ? 'Kore' : 'Fenrir';
+  // Use the explicitly selected voice name
+  const voiceName = settings.voiceName;
 
   // Constructing instructions
   let instruction = "Style instructions: Act as a world-class British voice actor. ";
   instruction += settings.profile.instruction + " ";
   instruction += getProsodyInstructions(settings.speed, settings.pitch, settings.intonation);
+
+  if (settings.pronunciationGuide && settings.pronunciationGuide.trim().length > 0) {
+    instruction += `\n\nPronunciation Guide (Use these specific pronunciations for the following words):\n${settings.pronunciationGuide}`;
+  }
 
   // Combine instruction and text into the prompt
   // NOTE: systemInstruction is not used in config to avoid 500 errors on the TTS endpoint.
